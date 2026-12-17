@@ -27,6 +27,28 @@ const buildSocketAuth = (params: {
   addonId: ADDON_ID,
 });
 
+/** Localized status-bar reasons shown while the socket reconnects, keyed by the reconnect reason. */
+const RECONNECT_MESSAGES: Record<
+  string,
+  { en: string; ru: string; uk: string }
+> = {
+  auth_rejected: {
+    en: 'Balance server rejected the session. Registering again…',
+    ru: 'Сервер баланса отклонил сессию. Повторная регистрация…',
+    uk: 'Сервер балансу відхилив сесію. Повторна реєстрація…',
+  },
+  connect_error: {
+    en: 'Could not reach the balance server. Check your network; retrying…',
+    ru: 'Не удалось связаться с сервером баланса. Проверьте сеть; повторяем…',
+    uk: "Не вдалося зв'язатися із сервером балансу. Перевірте мережу; повторюємо…",
+  },
+  transport: {
+    en: 'Connection to the balance server was lost. Reconnecting…',
+    ru: 'Соединение с сервером баланса потеряно. Переподключение…',
+    uk: "З'єднання із сервером балансу втрачено. Перепідключення…",
+  },
+};
+
 /**
  * Refreshes socket auth from persisted params and re-registers when the session is invalid.
  * @param context Reconnect context from the socket client.
@@ -36,11 +58,7 @@ const prepareSocketReconnect = async (
 ) => {
   status.Update({
     current: 'connecting',
-    message: {
-      en: 'Reconnecting to balance server…',
-      ru: 'Переподключение к серверу баланса…',
-      uk: 'Перепідключення до сервера балансу…',
-    },
+    message: RECONNECT_MESSAGES[context.reason] ?? RECONNECT_MESSAGES.transport,
   });
 
   const params = await loadParams();
@@ -275,9 +293,9 @@ export const startBackendConnection = async () => {
     status.Update({
       current: 'error',
       message: {
-        en: 'Balance server error',
-        ru: 'Ошибка сервера баланса',
-        uk: 'Помилка сервера балансу',
+        en: 'Could not connect to the balance server. Check your network or reload the addon',
+        ru: 'Не удалось подключиться к серверу баланса. Проверьте сеть или перезагрузите аддон',
+        uk: 'Не вдалося підключитися до сервера балансу. Перевірте мережу або перезавантажте аддон',
       },
     });
 
