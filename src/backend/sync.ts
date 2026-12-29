@@ -27,6 +27,9 @@ const buildSocketAuth = (params: {
   addonId: ADDON_ID,
 });
 
+/** `Error.name` used when the Twitch addon cannot provide the broadcaster profile. */
+const TWITCH_UNAVAILABLE_ERROR = 'TwitchUnavailableError';
+
 /** Localized status-bar reasons shown while the socket reconnects, keyed by the reconnect reason. */
 const RECONNECT_MESSAGES: Record<
   string,
@@ -159,7 +162,9 @@ export const registerBackendSession = async () => {
       ru: 'Профиль стримера Twitch недоступен. Включите аддон Twitch и авторизуйте аккаунт.',
       uk: 'Профіль стрімера Twitch недоступний. Увімкніть аддон Twitch і авторизуйте акаунт.',
     };
-    throw new Error(message[LANG.current] ?? message.en);
+    const error = new Error(message[LANG.current] ?? message.en);
+    error.name = TWITCH_UNAVAILABLE_ERROR;
+    throw error;
   }
 
   const url = await buildApiUrl('/register', params);
@@ -290,13 +295,21 @@ export const startBackendConnection = async () => {
         ? error.message
         : (fallback[LANG.current] ?? fallback.en);
     console.error('[balance] backend connection failed:', message, error);
+    const isTwitchUnavailable =
+      error instanceof Error && error.name === TWITCH_UNAVAILABLE_ERROR;
     status.Update({
       current: 'error',
-      message: {
-        en: 'Could not connect to the balance server. Check your network or reload the addon',
-        ru: 'Не удалось подключиться к серверу баланса. Проверьте сеть или перезагрузите аддон',
-        uk: 'Не вдалося підключитися до сервера балансу. Перевірте мережу або перезавантажте аддон',
-      },
+      message: isTwitchUnavailable
+        ? {
+            en: 'Twitch is not authorized. Enable the Twitch addon and log in',
+            ru: 'Twitch не авторизован. Включите аддон Twitch и войдите в аккаунт',
+            uk: 'Twitch не авторизовано. Увімкніть аддон Twitch і увійдіть в акаунт',
+          }
+        : {
+            en: 'Could not connect to the balance server. Check your network or reload the addon',
+            ru: 'Не удалось подключиться к серверу баланса. Проверьте сеть или перезагрузите аддон',
+            uk: 'Не вдалося підключитися до сервера балансу. Перевірте мережу або перезавантажте аддон',
+          },
     });
 
     notify.Send({
