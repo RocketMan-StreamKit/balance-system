@@ -30,7 +30,7 @@
     "STATUS",
     "NOTIFY"
   ],
-  "app_version": "1.0.21",
+  "app_version": "1.3.23",
   "web": "index.html",
   "web_type": "application",
   "web_contents": [

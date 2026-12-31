@@ -9,6 +9,7 @@ import {
   normalizeSpendMessage,
 } from '../dashboard/platform';
 import { resolveBalanceCurrency } from '../balance/currency';
+import { reportYearStatsBalance } from '../balance/year-stats';
 import {
   findViewer,
   loadParams,
@@ -57,6 +58,7 @@ export const executeSpendCommand = async (command: BalanceSpendCommand) => {
     balance: nextBalance,
   });
   await saveParams({ viewers });
+  reportYearStatsBalance({ spent: item.price });
 
   const currencyCode = await resolveBalanceCurrency();
   const avatar = await resolveTwitchAvatarById(viewer.twitchId);

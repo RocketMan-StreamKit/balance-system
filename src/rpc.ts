@@ -1,6 +1,7 @@
 import { resolveBalanceCurrency } from './balance/currency';
 import { loadParams } from './balance/store';
 import { creditViewerBalance } from './twitch/api';
+import { reportYearStatsBalance } from './balance/year-stats';
 
 /**
  * Registers RPC handlers exposed to other addons.
@@ -60,6 +61,8 @@ export const registerBalanceRpc = () => {
       if (!result.success) {
         return result;
       }
+
+      reportYearStatsBalance({ earned: amount });
 
       console.log(
         `[balance] credited ${amount} from addon ${fromAddonId} to`,

@@ -7,6 +7,7 @@ import {
   saveParams,
   upsertViewerEntry,
 } from '../balance/store';
+import { reportYearStatsBalance } from '../balance/year-stats';
 
 type TwitchUser = {
   id: string;
@@ -278,6 +279,7 @@ export const creditDonationBalance = async (
 
   const viewers = upsertViewerEntry(params.viewers, entry);
   await saveParams({ viewers });
+  reportYearStatsBalance({ earned: converted });
   return entry;
 };
 
